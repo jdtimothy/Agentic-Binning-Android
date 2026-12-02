@@ -68,7 +68,7 @@ adb shell am start -n com.agentic.binning/.MainActivity
 - `local.properties` (gitignored) must contain
   `sdk.dir=C:/Users/<you>/AppData/Local/Android/Sdk`.
 - Pinned versions: AGP 8.13.0, Kotlin 2.2.0, Gradle 9.1.0, compileSdk 35,
-  targetSdk 34, minSdk 31, `com.qualcomm.qti:geniex-android:0.10.0`. Don't bump
+  targetSdk 34, minSdk 31, `com.qualcomm.qti:geniex-android:0.12.0`. Don't bump
   targetSdk to 35 (forces edge-to-edge) or drop `jniLibs.useLegacyPackaging`.
 - Set `MSYS_NO_PATHCONV=1` when passing `/sdcard/...` paths to `adb` from Git Bash.
 
