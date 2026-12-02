@@ -4,7 +4,7 @@ All notable changes to Agentic Binning are listed here. The project uses
 [Semantic Versioning](https://semver.org/) — see the Versioning section of
 the [README](README.md).
 
-## [Unreleased]
+## [1.0.4] — 2026-12-02
 
 - Updated GenieX, the engine that runs the AI models on the phone's NPU, to
   version 0.12.0. Analysis and sorting should work just as before.
