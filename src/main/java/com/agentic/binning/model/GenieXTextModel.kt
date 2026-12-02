@@ -96,7 +96,7 @@ class GenieXTextModel(
             temperature = 0.1f
             topK = 50
             topP = 1.0f
-            minP = 1e-6f // 0 means "SDK default" in SamplerConfig; this turns min_p off in practice.
+            minP = 0f // Off. Since 0.12.0 a set value is used as given, 0 included; null is the SDK default.
             repetitionPenalty = 1.1f
             if (!qairt) grammarString = format.grammar
         }
@@ -136,11 +136,12 @@ class GenieXTextModel(
             TAG,
             String.format(
                 Locale.US,
-                "completed: stop=%s ttft=%.0fms prompt=%d tok (%.1f tok/s) generated=%d tok (%.1f tok/s) %d ms",
-                p.stopReason, p.ttftMs, p.promptTokens, p.prefillSpeed, p.generatedTokens, p.decodingSpeed, millis,
+                "completed: stop=%s ttft=%.0fms prompt=%d tok (%d evaluated, %.1f tok/s) generated=%d tok (%.1f tok/s) %d ms",
+                p.stopReason, p.ttftMs, p.totalPromptTokens, p.promptTokens, p.prefillSpeed, p.generatedTokens, p.decodingSpeed, millis,
             ),
         )
-        return TextReply(text.toString(), p.stopReason, p.promptTokens.toInt(), p.generatedTokens.toInt(), millis)
+        // The whole prompt. Since 0.11.0 promptTokens leaves out what the KV cache reused.
+        return TextReply(text.toString(), p.stopReason, p.totalPromptTokens.toInt(), p.generatedTokens.toInt(), millis)
     }
 
     override suspend fun cancel() = stopStream()

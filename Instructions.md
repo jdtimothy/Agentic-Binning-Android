@@ -9,7 +9,7 @@ Start from the patched `geniex_chat_android` sample, not from scratch. It now ru
 | Item | Value |
 | --- | --- |
 | Device | Galaxy S26 Ultra (SM-S948U1), Snapdragon 8 Elite Gen 5 (`SM8850`), 12 GB RAM, Android 17 |
-| SDK | `com.qualcomm.qti:geniex-android:0.10.0` (Maven Central, released Oct 28, 2026) |
+| SDK | `com.qualcomm.qti:geniex-android:0.12.0` (Maven Central, released Nov 24, 2026; QAIRT 2.51) |
 | Text model | `LiquidAI/LFM3-1.7B-GGUF`, file `LFM3-1.7B-QAD-Q4_0.gguf` (1.05 GB), 256K context |
 | Vision model | `LiquidAI/LFM3-VL-2B-GGUF`, `LFM3-VL-2B-QAD-Q4_0.gguf` + `mmproj-LFM3-VL-2B-F16.gguf` (379 MB), 128K context |
 | Runtime | `llama_cpp` on the Hexagon NPU (`compute_unit = "npu"`) |
@@ -38,7 +38,7 @@ You do not need Android Studio. A JDK, the Android command-line tools and a Grad
 5. Download Gradle 9.1.0 once and run `gradle wrapper --gradle-version 9.1.0`. After that, always use `./gradlew`.
 6. Build and install: `JAVA_HOME="/c/Program Files/Microsoft/jdk-17.0.21.21-hotspot" ./gradlew assembleDebug && adb install -r -t build/outputs/apk/debug/app-debug.apk`.
 
-Gradle settings that work with geniex 0.10.0:
+Gradle settings that work with geniex 0.10.0 through 0.12.0:
 
 | Setting | Value | Why |
 | --- | --- | --- |
@@ -48,11 +48,11 @@ Gradle settings that work with geniex 0.10.0:
 | `minSdk` | 31 | The sample's floor; geniex itself allows 27 |
 | `ndkVersion` | remove it | Not needed; the AAR ships prebuilt `arm64-v8a` libraries |
 | `jniLibs.useLegacyPackaging` | `true` | Keeps the native libraries extracted on disk for the NPU loader |
-| Dependency | `implementation 'com.qualcomm.qti:geniex-android:0.10.0'` | The docs still say 0.3.1; ignore that |
+| Dependency | `implementation 'com.qualcomm.qti:geniex-android:0.12.0'` | The docs still say 0.3.1; ignore that |
 
 The debug APK is about 104 MB because it bundles every Hexagon and QNN library. Model weights are not in the APK; they download at runtime.
 
-The Maven sources JAR for 0.10.0 holds only a README. To read the Kotlin API, clone `qualcomm/GenieX` at tag `v0.10.0` and look in `bindings/android/app/src/main/java/com/geniex/sdk`. The native plugin code is in `sdk/plugins/llama_cpp/src`.
+The Maven sources JAR holds only a README. To read the Kotlin API, clone `qualcomm/GenieX` at the tag you depend on (`v0.12.0`) and look in `bindings/android/app/src/main/java/com/geniex/sdk`. The native plugin code is in `sdk/plugins/llama_cpp/src`.
 
 ## Downloading models
 
@@ -256,11 +256,12 @@ Build test clips whose answer can only come from what you're testing. The timing
 
 Check each of these when you start the new app; every one cost time in the demo.
 
-- [ ] Depend on `geniex-android:0.10.0` and port the 0.3.x API changes (`enable_thinking`, `model_name`, `nPast`).
+- [ ] Depend on `geniex-android:0.12.0` and port the 0.3.x API changes (`enable_thinking`, `model_name`, `nPast`).
 - [ ] VLM `ModelConfig` uses `nBatch = 2048`, `nUBatch = 512`; never 1.
 - [ ] Pass the templated prompt to `generateStreamFlow`, never raw user text.
 - [ ] Set `maxTokens` explicitly; 0 means 128 or 512.
-- [ ] Set the model card's `SamplerConfig`; use `minP = 1e-6f` for 0.
+- [ ] Set the model card's `SamplerConfig` (`minP = 0f` is a real 0 since 0.12.0). Read `totalPromptTokens` for the whole prompt: since 0.11.0 `promptTokens` leaves out KV-cache reuse.
+- [ ] Name models only as `org/repo` (with `:precision`): since 0.12.0 hub URLs are refused and the short-name table (`resolveAlias`) is gone.
 - [ ] Pass `chipset = "SM8850"` for any `ai-hub-models/*` pull on the S26.
 - [ ] The compute-unit dialog defaults to NPU (the sample checked CPU last, so CPU won).
 - [ ] Image paths are absolute files, never content URIs.

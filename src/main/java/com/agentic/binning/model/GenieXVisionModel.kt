@@ -136,7 +136,7 @@ class GenieXVisionModel(
             temperature = 0.1f
             topK = 50
             topP = 1.0f
-            minP = 1e-6f // 0 means "SDK default" in SamplerConfig; this turns min_p off in practice.
+            minP = 0f // Off. Since 0.12.0 a set value is used as given, 0 included; null is the SDK default.
             repetitionPenalty = 1.1f
             if (useGrammar) grammarString = if (moment) MomentPrompt.GRAMMAR else AnalysisPrompt.grammar(media.kind)
         }
@@ -187,8 +187,8 @@ class GenieXVisionModel(
             TAG,
             String.format(
                 Locale.US,
-                "completed: stop=%s ttft=%.0fms media=%.0fms prompt=%d tok (%.1f tok/s) generated=%d tok (%.1f tok/s)",
-                p.stopReason, p.ttftMs, p.mediaMs, p.promptTokens, p.prefillSpeed, p.generatedTokens, p.decodingSpeed,
+                "completed: stop=%s ttft=%.0fms media=%.0fms prompt=%d tok (%d evaluated, %.1f tok/s) generated=%d tok (%.1f tok/s)",
+                p.stopReason, p.ttftMs, p.mediaMs, p.totalPromptTokens, p.promptTokens, p.prefillSpeed, p.generatedTokens, p.decodingSpeed,
             ),
         )
         return VisionReply(
@@ -196,7 +196,8 @@ class GenieXVisionModel(
             profile = VisionProfile(
                 stopReason = p.stopReason,
                 ttftMs = p.ttftMs,
-                promptTokens = p.promptTokens.toInt(),
+                // The whole prompt, as stored before 0.11.0; promptTokens now leaves out KV-cache reuse.
+                promptTokens = p.totalPromptTokens.toInt(),
                 generatedTokens = p.generatedTokens.toInt(),
                 decodingSpeed = p.decodingSpeed,
             ),
